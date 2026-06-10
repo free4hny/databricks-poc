@@ -1,0 +1,451 @@
+{
+  "datasets": [
+    {
+      "name": "d64d0e9f",
+      "displayName": "Total exposure counter",
+      "queryLines": [
+        "SELECT\r\n",
+        "    SUM(total_bets)                    AS total_bets,\r\n",
+        "    ROUND(SUM(total_stake), 2)         AS total_stake,\r\n",
+        "    ROUND(SUM(total_exposure), 2)      AS total_exposure,\r\n",
+        "    SUM(total_bets) - SUM(settled_bets) AS pending_bets\r\n",
+        "FROM poc.default.gold_betting_summary"
+      ],
+      "catalog": "poc",
+      "schema": "default"
+    },
+    {
+      "name": "85c262ed",
+      "displayName": "Exposure by market type",
+      "queryLines": [
+        "SELECT\r\n",
+        "    market_type,\r\n",
+        "    total_bets,\r\n",
+        "    total_stake,\r\n",
+        "    total_exposure,\r\n",
+        "    avg_odds\r\n",
+        "FROM poc.default.gold_betting_by_market\r\n",
+        "ORDER BY total_exposure DESC"
+      ],
+      "catalog": "poc",
+      "schema": "default"
+    },
+    {
+      "name": "c2dc9090",
+      "displayName": "Exposure by game",
+      "queryLines": [
+        "SELECT\r\n",
+        "    game_id,\r\n",
+        "    total_bets,\r\n",
+        "    total_stake,\r\n",
+        "    total_exposure,\r\n",
+        "    unique_bettors\r\n",
+        "FROM poc.default.gold_betting_by_game\r\n",
+        "ORDER BY total_exposure DESC"
+      ],
+      "catalog": "poc",
+      "schema": "default"
+    },
+    {
+      "name": "47a314f8",
+      "displayName": "Bets by subscription tier",
+      "queryLines": [
+        "SELECT\r\n",
+        "    subscription_tier,\r\n",
+        "    country,\r\n",
+        "    total_bets,\r\n",
+        "    total_stake,\r\n",
+        "    total_exposure,\r\n",
+        "    kyc_verified_bets\r\n",
+        "FROM poc.default.gold_betting_summary\r\n",
+        "ORDER BY total_exposure DESC"
+      ],
+      "catalog": "poc",
+      "schema": "default"
+    }
+  ],
+  "pages": [
+    {
+      "name": "dea9ec23",
+      "displayName": "ESPN Betting Dashboard",
+      "layout": [
+        {
+          "widget": {
+            "name": "c837030a",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "d64d0e9f",
+                  "fields": [
+                    {
+                      "name": "sum(total_bets)",
+                      "expression": "SUM(`total_bets`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "IN_RANGE(`total_bets`, NULL, NULL)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_bets)"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "c0c198ba",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "d64d0e9f",
+                  "fields": [
+                    {
+                      "name": "sum(total_stake)",
+                      "expression": "SUM(`total_stake`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "IN_RANGE(`total_stake`, NULL, NULL)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_stake)"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 1,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "a50ca619",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "d64d0e9f",
+                  "fields": [
+                    {
+                      "name": "sum(total_exposure)",
+                      "expression": "SUM(`total_exposure`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "IN_RANGE(`total_exposure`, NULL, NULL)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_exposure)"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "f64ba62c",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "d64d0e9f",
+                  "fields": [
+                    {
+                      "name": "sum(pending_bets)",
+                      "expression": "SUM(`pending_bets`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "IN_RANGE(`pending_bets`, NULL, NULL)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(pending_bets)"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 3,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "2abf629a",
+            "multilineTextboxSpec": {
+              "lines": [
+                "#### <span style=\"text-align:center;display:block\">**Total exposure counter**</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "exposure-by-market-type",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "85c262ed",
+                  "fields": [
+                    {
+                      "name": "market_type",
+                      "expression": "`market_type`"
+                    },
+                    {
+                      "name": "sum(total_exposure)",
+                      "expression": "SUM(`total_exposure`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Exposure By Market Type ($)"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "market_type",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(total_exposure)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "market_type",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "exposure-by-game-dollar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "c2dc9090",
+                  "fields": [
+                    {
+                      "name": "game_id",
+                      "expression": "`game_id`"
+                    },
+                    {
+                      "name": "sum(total_exposure)",
+                      "expression": "SUM(`total_exposure`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Exposure By Game ($)"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "game_id",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(total_exposure)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "game_id",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "bets-by-subscription-tier",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "47a314f8",
+                  "fields": [
+                    {
+                      "name": "subscription_tier",
+                      "expression": "`subscription_tier`"
+                    },
+                    {
+                      "name": "country",
+                      "expression": "`country`"
+                    },
+                    {
+                      "name": "total_bets",
+                      "expression": "`total_bets`"
+                    },
+                    {
+                      "name": "total_stake",
+                      "expression": "`total_stake`"
+                    },
+                    {
+                      "name": "total_exposure",
+                      "expression": "`total_exposure`"
+                    },
+                    {
+                      "name": "kyc_verified_bets",
+                      "expression": "`kyc_verified_bets`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Title: Bets By Subscription Tier"
+              },
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "subscription_tier"
+                  },
+                  {
+                    "fieldName": "country"
+                  },
+                  {
+                    "fieldName": "total_bets"
+                  },
+                  {
+                    "fieldName": "total_stake"
+                  },
+                  {
+                    "fieldName": "total_exposure"
+                  },
+                  {
+                    "fieldName": "kyc_verified_bets"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}

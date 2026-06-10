@@ -1,0 +1,426 @@
+{
+  "datasets": [
+    {
+      "name": "39424c80",
+      "displayName": "Games per league per day",
+      "queryLines": [
+        "SELECT\r\n",
+        "    dt                    AS game_date,\r\n",
+        "    league,\r\n",
+        "    SUM(total_games)      AS total_games\r\n",
+        "FROM poc.default.gold_schedules_summary\r\n",
+        "GROUP BY dt, league\r\n",
+        "ORDER BY dt, league"
+      ],
+      "catalog": "poc",
+      "schema": "default"
+    },
+    {
+      "name": "d92ac40f",
+      "displayName": "Primetime games per league",
+      "queryLines": [
+        "SELECT\r\n",
+        "    league,\r\n",
+        "    SUM(primetime_games)  AS primetime_games,\r\n",
+        "    SUM(total_games)      AS total_games\r\n",
+        "FROM poc.default.gold_schedules_summary\r\n",
+        "GROUP BY league\r\n",
+        "ORDER BY primetime_games DESC"
+      ],
+      "catalog": "poc",
+      "schema": "default"
+    },
+    {
+      "name": "b8b6195e",
+      "displayName": "Postponement rate",
+      "queryLines": [
+        "SELECT\r\n",
+        "    league,\r\n",
+        "    SUM(postponed_games)                              AS postponed_games,\r\n",
+        "    SUM(total_games)                                  AS total_games,\r\n",
+        "    ROUND(SUM(postponed_games) / SUM(total_games) * 100, 1) AS postponement_rate\r\n",
+        "FROM poc.default.gold_schedules_summary\r\n",
+        "GROUP BY league\r\n",
+        "ORDER BY postponement_rate DESC"
+      ],
+      "catalog": "poc",
+      "schema": "default"
+    },
+    {
+      "name": "42b9468c",
+      "displayName": "Summary counter widgets",
+      "queryLines": [
+        "SELECT\r\n",
+        "    SUM(total_games)       AS total_games_today,\r\n",
+        "    SUM(primetime_games)   AS total_primetime,\r\n",
+        "    SUM(postponed_games)   AS total_postponed,\r\n",
+        "    COUNT(DISTINCT league) AS leagues_active\r\n",
+        "FROM poc.default.gold_schedules_summary\r\n",
+        "WHERE dt = '2026-05-27'"
+      ],
+      "catalog": "poc",
+      "schema": "default"
+    }
+  ],
+  "pages": [
+    {
+      "name": "9e80fbfe",
+      "displayName": "ESPN Schedules Dashboard",
+      "layout": [
+        {
+          "widget": {
+            "name": "games-per-league-per-day",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "39424c80",
+                  "fields": [
+                    {
+                      "name": "league",
+                      "expression": "`league`"
+                    },
+                    {
+                      "name": "game_date",
+                      "expression": "`game_date`"
+                    },
+                    {
+                      "name": "total_games",
+                      "expression": "`total_games`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "showDescription": false,
+                "title": "Games Per League Per Day"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "game_date",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "total_games",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "league",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "select-league-sum-primetime-games-sum-total-games-from-gold-sch",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "d92ac40f",
+                  "fields": [
+                    {
+                      "name": "league",
+                      "expression": "`league`"
+                    },
+                    {
+                      "name": "sum(primetime_games)",
+                      "expression": "SUM(`primetime_games`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Primetime Games Per League"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "league",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(primetime_games)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "league",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "postponement-rate-by-league-percent",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "b8b6195e",
+                  "fields": [
+                    {
+                      "name": "league",
+                      "expression": "`league`"
+                    },
+                    {
+                      "name": "sum(postponement_rate)",
+                      "expression": "SUM(`postponement_rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Postponement Rate By League (%)"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "league",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(postponement_rate)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "league",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "counter-1-total-games",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "42b9468c",
+                  "fields": [
+                    {
+                      "name": "total_games_today",
+                      "expression": "`total_games_today`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Counter 1 — Total Games"
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "total_games_today",
+                  "rowNumber": 0
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 6,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "counter-2-primetime-games",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "42b9468c",
+                  "fields": [
+                    {
+                      "name": "sum(total_primetime)",
+                      "expression": "SUM(`total_primetime`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Counter 2 — Primetime Games"
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_primetime)"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 6,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "counter-3-postponed-games",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "42b9468c",
+                  "fields": [
+                    {
+                      "name": "sum(total_postponed)",
+                      "expression": "SUM(`total_postponed`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Counter 3 — Postponed Games"
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_postponed)"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 9,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "counter-4-active-leagues",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "42b9468c",
+                  "fields": [
+                    {
+                      "name": "sum(leagues_active)",
+                      "expression": "SUM(`leagues_active`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Counter 4 — Active Leagues"
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(leagues_active)"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 9,
+            "width": 3,
+            "height": 3
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
